@@ -16,5 +16,27 @@
       "host": "127.0.0.1",
       "port": 4000
     }
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "assignent-bonus-2220067",
+          "appId": "1:443764083019:android:8eb3eb7682b33aa2f7c0ce",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "assignent-bonus-2220067",
+          "configurations": {
+            "android": "1:443764083019:android:8eb3eb7682b33aa2f7c0ce",
+            "ios": "1:443764083019:ios:00cd163437965151f7c0ce",
+            "web": "1:443764083019:web:8db5d3d366dff0ccf7c0ce",
+            "windows": "1:443764083019:web:ed80996352c83a77f7c0ce"
+          }
+        }
+      }
+    }
   }
 }

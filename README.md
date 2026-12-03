@@ -11,6 +11,21 @@ refreshing. New records appear first. Each account has its own private
 `users/{uid}/students` collection. Previous top-level `students` demo records
 are not migrated or exposed.
 
+## Run against the cloud project
+
+The app uses `assignent-bonus-2220067` by default:
+
+```sh
+flutter pub get
+flutter run -d windows
+```
+
+Sign in with email and password on Windows. For Google Sign-In, run
+`flutter run -d chrome`. After adding a student, find the account UID under
+**Authentication → Users** and open **Firestore Database → Data →
+users → UID → students**. The collection appears after the first successful
+save. The app does not prepopulate it.
+
 ## Run locally with the Auth and Firestore emulators
 
 Install Flutter, Firebase CLI and Java 21 or later. Run these in two terminals:
@@ -21,11 +36,11 @@ npx -y firebase-tools@latest emulators:start --only "auth,firestore" --project d
 
 ```sh
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --dart-define=USE_FIRESTORE_EMULATOR=true
 ```
 
-The app defaults to the emulator; it does not require a Firebase login or cloud
-credentials. The emulator UI is at `http://localhost:4000`. Use fake student
+Emulator mode does not require a Firebase login or cloud credentials. The
+emulator UI is at `http://localhost:4000`. Use fake student
 records only. Chrome supports email/password and the Auth Emulator's simulated
 Google sign-in. On the Android emulator, use a debug build and email/password;
 real native Google Sign-In requires cloud configuration.
@@ -39,31 +54,14 @@ $env:JAVA_HOME = "$env:LOCALAPPDATA\Programs\Android Studio\jbr"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
-## Connect Firebase project `assignent-bonus-2220067`
+## Refresh Firebase configuration
 
-The current CLI account cannot access this project. The app therefore still has a
-cloud configuration placeholder. Sign in with the account that owns or manages
-`assignent-bonus-2220067`, and confirm the project appears in `projects:list`:
-
-```sh
-npx -y firebase-tools@latest login:add
-npx -y firebase-tools@latest login:use YOUR_GOOGLE_EMAIL
-npx -y firebase-tools@latest projects:list
-```
-
-In the Firebase Console, create the default **Cloud Firestore** database in
-Native mode if it does not exist. For the assignment, Standard edition is
-sufficient. Enable **Email/Password** and **Google** under **Authentication →
-Sign-in method**, select your Google support email, and add `localhost` under
-**Authentication → Settings → Authorized domains** for local Chrome testing.
-
-From the project folder, register the app and generate Flutter's client config:
+With the Firebase CLI signed into an account that can manage the project:
 
 ```sh
 dart pub global activate flutterfire_cli
-dart pub global run flutterfire_cli:flutterfire configure --project=assignent-bonus-2220067 --platforms=android,ios,web --yes
+dart pub global run flutterfire_cli:flutterfire configure --project=assignent-bonus-2220067 --platforms=android,ios,web,windows --yes
 npx -y firebase-tools@latest deploy --only firestore:rules --project assignent-bonus-2220067
-flutter run -d chrome --dart-define=USE_FIRESTORE_EMULATOR=false
 ```
 
 Firebase deploy replaces the database's active rules; review or merge existing

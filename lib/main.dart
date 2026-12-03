@@ -15,17 +15,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const useEmulator = bool.fromEnvironment(
     'USE_FIRESTORE_EMULATOR',
-    defaultValue: true,
+    defaultValue: false,
   );
   final FirebaseApp app;
   if (useEmulator) {
     const demoProjectId = 'demo-flutter-bonus-2220067';
-    // The Web SDK requires an authDomain for OAuth popups, even when the
-    // popup is served locally by the Authentication Emulator.
+    // Web OAuth popups need an authDomain even in the emulator. On Windows,
+    // FlutterFire also needs the default app before loading Firestore.
     app =
-        kIsWeb
+        kIsWeb || defaultTargetPlatform == TargetPlatform.windows
             ? await Firebase.initializeApp(
-              name: demoProjectId,
+              name: kIsWeb ? demoProjectId : null,
               options: const FirebaseOptions(
                 apiKey: 'ADemoProjectApiKey000000000000000000000',
                 appId: '1:1:web:1',
