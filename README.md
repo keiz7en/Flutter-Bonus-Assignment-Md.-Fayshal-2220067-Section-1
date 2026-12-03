@@ -23,9 +23,18 @@ flutter run -d chrome
 ```
 
 The app defaults to the emulator; it does not require a Firebase login or cloud
-credentials. The emulator UI is at `http://localhost:4000`. The Android
-emulator also works in debug mode; FlutterFire maps `localhost` to `10.0.2.2`
-on Android. Use fake student records only.
+credentials. The emulator UI is at `http://localhost:4000`. For an Android
+emulator, use a debug build; FlutterFire maps `localhost` to `10.0.2.2`.
+Use fake student records only.
+
+If Windows uses an older Java, run `java -version` and point the first
+terminal's `JAVA_HOME` and `PATH` at Java 21+. For example, if Android Studio's
+bundled Java is recent enough and installed in your user profile:
+
+```powershell
+$env:JAVA_HOME = "$env:LOCALAPPDATA\Programs\Android Studio\jbr"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+```
 
 ## Connect your own cloud Firebase project
 
