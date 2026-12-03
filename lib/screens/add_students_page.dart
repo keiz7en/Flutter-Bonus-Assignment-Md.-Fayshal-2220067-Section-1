@@ -97,6 +97,7 @@ class _AddStudentsPageState extends State<AddStudentsPage> {
           children: [
             TextFormField(
               controller: _name,
+              maxLength: 120,
               enabled: !_saving,
               textInputAction: TextInputAction.next,
               decoration: _decoration('Student Name', Icons.person),
@@ -138,6 +139,7 @@ class _AddStudentsPageState extends State<AddStudentsPage> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _department,
+              maxLength: 120,
               enabled: !_saving,
               textInputAction: TextInputAction.done,
               decoration: _decoration('Department', Icons.school),

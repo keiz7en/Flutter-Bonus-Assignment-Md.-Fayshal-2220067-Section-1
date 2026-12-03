@@ -2,8 +2,11 @@ import 'package:aut_cse464_class_project/models/student_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class StudentManagementProvider {
-  StudentManagementProvider(FirebaseFirestore firestore)
-    : _students = firestore.collection('students') {
+  StudentManagementProvider(FirebaseFirestore firestore, {required String uid})
+    : _students = firestore
+          .collection('users')
+          .doc(uid)
+          .collection('students') {
     _studentSnapshots = _students
         .orderBy('createdAt', descending: true)
         .snapshots()

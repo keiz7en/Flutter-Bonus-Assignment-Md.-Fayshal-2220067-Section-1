@@ -1,22 +1,32 @@
 rules_version = '2';
+// users/{uid}/students/{documentId}: one private student record per document.
+// Required fields: seven-digit integer id, name (5–120 chars), department
+// (1–120 chars), numeric cgpa (0–4), and an immutable server-set createdAt.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
     function validStudent(data) {
       return data.keys().hasAll(['id', 'name', 'department', 'cgpa', 'createdAt'])
         && data.keys().hasOnly(['id', 'name', 'department', 'cgpa', 'createdAt'])
         && data.id is int && data.id >= 1000000 && data.id <= 9999999
-        && data.name is string && data.name.size() >= 5
-        && data.department is string && data.department.size() > 0
+        && data.name is string && data.name.size() >= 5 && data.name.size() <= 120
+        && data.department is string && data.department.size() > 0 && data.department.size() <= 120
         && data.cgpa is number && data.cgpa >= 0 && data.cgpa <= 4
         && data.createdAt is timestamp;
     }
 
-    // Unauthenticated class demo only. Do not store real student records.
-    match /students/{documentId} {
-      allow read, delete: if true;
-      allow create: if validStudent(request.resource.data)
+    match /users/{uid}/students/{documentId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validStudent(request.resource.data)
         && request.resource.data.createdAt == request.time;
-      allow update: if validStudent(request.resource.data)
+      allow update: if isOwner(uid) && validStudent(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
     }
   }

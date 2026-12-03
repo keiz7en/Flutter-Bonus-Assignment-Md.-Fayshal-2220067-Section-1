@@ -7,13 +7,31 @@ import 'package:aut_cse464_class_project/widgets/info_widget.dart';
 import 'package:flutter/material.dart';
 
 class MainAppHome extends StatefulWidget {
-  const MainAppHome({super.key});
+  const MainAppHome({super.key, required this.onSignOut});
+
+  final Future<void> Function() onSignOut;
 
   @override
   State<MainAppHome> createState() => _MainAppHomeState();
 }
 
 class _MainAppHomeState extends State<MainAppHome> {
+  bool _signingOut = false;
+
+  Future<void> _signOut() async {
+    setState(() => _signingOut = true);
+    try {
+      await widget.onSignOut();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not sign out. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
+  }
+
   void goToCounterPage() {
     Navigator.of(context).push(
       // -> Getting my navigation. stack
@@ -43,6 +61,13 @@ class _MainAppHomeState extends State<MainAppHome> {
         title: Text("Hi Everyone!"),
         backgroundColor: Colors.pink,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: _signingOut ? null : _signOut,
+            icon: const Icon(Icons.logout),
+          ),
+        ],
       ),
 
       drawer: CustomDrawer(),
