@@ -1,21 +1,41 @@
 import 'package:aut_cse464_class_project/models/student_model.dart';
-import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-class StudentManagementProvider with ChangeNotifier {
-
-  List<StudentModel> studentList = [];
-
-  void addStudent({required StudentModel student}){
-    studentList.add(student);
-    notifyListeners();
-    print("----------------------------");
-    print(student);
-    print(studentList.length);
-    print("----------------------------");
+class StudentManagementProvider {
+  StudentManagementProvider(FirebaseFirestore firestore)
+    : _students = firestore.collection('students') {
+    _studentSnapshots = _students
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map(
+                (doc) => StudentModel.fromJson(doc.data(), documentId: doc.id),
+              )
+              .toList(growable: false),
+        );
   }
 
-  void printStudentList(){
-    print(studentList);
-    
+  final CollectionReference<Map<String, dynamic>> _students;
+  late final Stream<List<StudentModel>> _studentSnapshots;
+  Stream<List<StudentModel>> get students => _studentSnapshots;
+
+  Future<void> addStudent({required StudentModel student}) async {
+    await _students.add({
+      ...student.toJson(),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> updateStudent({required StudentModel student}) {
+    final documentId = student.documentId;
+    if (documentId == null) {
+      throw ArgumentError('A Firestore document ID is required to update.');
+    }
+    return _students.doc(documentId).update(student.toJson());
+  }
+
+  Future<void> deleteStudent({required String documentId}) {
+    return _students.doc(documentId).delete();
   }
 }

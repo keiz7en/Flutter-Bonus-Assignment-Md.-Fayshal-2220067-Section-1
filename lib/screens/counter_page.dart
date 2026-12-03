@@ -8,17 +8,14 @@ class CounterPage extends StatefulWidget {
 }
 
 class _CounterPageState extends State<CounterPage> {
-  
   int count = 0;
 
-  void increaseCount(){
+  void increaseCount() {
     setState(() {
       count++;
-      print(count);
     });
   }
-  
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,7 +34,7 @@ class _CounterPageState extends State<CounterPage> {
         child: Icon(Icons.add, color: Colors.white),
       ),
 
-      body: Container(
+      body: SizedBox(
         width: double.infinity,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -52,12 +49,11 @@ class _CounterPageState extends State<CounterPage> {
             SizedBox(height: 30),
 
             ElevatedButton(
-              onPressed: (){
+              onPressed: () {
                 Navigator.of(context).pop();
               },
-               child: Text("Lets Go Back"),
+              child: Text("Lets Go Back"),
             ),
-
           ],
         ),
       ),

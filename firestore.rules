@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validStudent(data) {
+      return data.keys().hasAll(['id', 'name', 'department', 'cgpa', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'department', 'cgpa', 'createdAt'])
+        && data.id is int && data.id >= 1000000 && data.id <= 9999999
+        && data.name is string && data.name.size() >= 5
+        && data.department is string && data.department.size() > 0
+        && data.cgpa is number && data.cgpa >= 0 && data.cgpa <= 4
+        && data.createdAt is timestamp;
+    }
+
+    // Unauthenticated class demo only. Do not store real student records.
+    match /students/{documentId} {
+      allow read, delete: if true;
+      allow create: if validStudent(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if validStudent(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

@@ -48,8 +48,10 @@ app.*.map.json
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
-lib/firebase_options.dart
 **/firebase_options.dart
+!/lib/firebase_options.dart
+.firebase/
+/artifacts/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
